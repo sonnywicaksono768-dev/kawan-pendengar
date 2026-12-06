@@ -38,7 +38,7 @@ export const ChatWindow = forwardRef<HTMLDivElement, ChatWindowProps>(function C
             key={id}
             className={`msg ${isUser ? "msg-user" : "msg-ai"} ${message.crisis ? "msg-crisis" : ""}`}
           >
-            <span className="msg-label">{isUser ? nickname : "Kawan Pendengar"}</span>
+            <span className="msg-label">{isUser ? nickname : "Kawan Teduh"}</span>
             <div className="bubble">
               {message.content}
               {message.crisis && (

@@ -1,6 +1,6 @@
-# Kawan Pendengar
+# Rumah Teduh
 
-Pendamping refleksi diri berbasis AI untuk pengguna Indonesia. Ruang bercerita anonim yang mendengarkan, membantu menamai emosi, dan menemukan langkah kecil. Dibangun mengikuti `../blueprint-arsitektur-sistem.md`.
+Ruang aman digital untuk bertanya, bercerita, dan mencari pertolongan. Terbuka untuk semua kalangan. Ditemani Kawan Teduh, AI yang mendengarkan tanpa menghakimi, membantu menamai emosi, dan menemukan langkah kecil. Dibangun mengikuti `../blueprint-arsitektur-sistem.md`.
 
 Ini bukan psikolog, bukan dokter, dan bukan layanan darurat.
 
@@ -59,7 +59,7 @@ npm run test:scenarios
 npm run build
 ```
 
-`check:contrast` mengukur kedua tema dan keluar dengan status bukan nol bila ada pasangan gagal. `test:scenarios` memeriksa 46 skenario krisis dan idiom, validasi payload, output guard, dan rendering hotline tanpa memerlukan kunci API.
+`check:contrast` mengukur kedua tema dan keluar dengan status bukan nol bila ada pasangan gagal. `test:scenarios` memeriksa 74 skenario krisis dan idiom, validasi payload, output guard, dan rendering hotline tanpa memerlukan kunci API.
 
 Yang belum bisa dibuktikan skrip offline: nada balasan model, lapis 2 klasifikasi, dan kepatuhan penyedia. Itu perlu uji langsung dan review ahli (blueprint bagian 21).
 

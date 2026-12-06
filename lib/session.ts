@@ -98,9 +98,9 @@ export function trimForServer(messages: ChatMessage[], limit = 15): ChatMessage[
 }
 
 export function formatTranscript(nickname: string, messages: ChatMessage[]): string {
-  const header = `Transkrip obrolan Kawan Pendengar${nickname ? ` untuk ${nickname}` : ""}\n`;
+  const header = `Transkrip Ruang Bercerita Rumah Teduh${nickname ? ` untuk ${nickname}` : ""}\n`;
   const body = messages
-    .map((message) => `${message.role === "user" ? "Kamu" : "Kawan Pendengar"}: ${message.content}`)
+    .map((message) => `${message.role === "user" ? "Kamu" : "Kawan Teduh"}: ${message.content}`)
     .join("\n\n");
   return `${header}\n${body}\n\nSesi ini disalin oleh pengguna. Tidak disimpan di server.\n`;
 }

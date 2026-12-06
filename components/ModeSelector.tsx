@@ -4,7 +4,7 @@ import { useId, useRef } from "react";
 import type { ChatMode } from "@/lib/validate";
 
 const MODES: Array<{ value: ChatMode; label: string }> = [
-  { value: "free_chat", label: "Obrolan bebas" },
+  { value: "free_chat", label: "Bercerita bebas" },
   { value: "mood_checkin", label: "Check-in" },
   { value: "thought_record", label: "Catatan pikiran" },
   { value: "values_explore", label: "Nilai dan arah" },

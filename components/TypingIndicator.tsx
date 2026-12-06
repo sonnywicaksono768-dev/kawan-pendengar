@@ -6,7 +6,7 @@ export function TypingIndicator() {
         <span />
         <span />
       </span>
-      Kawan Pendengar sedang menulis
+      Kawan Teduh sedang menulis
     </p>
   );
 }

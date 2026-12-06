@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Kawan Pendengar
+   Rumah Teduh
    One token layer, imported once at the app root. Every page renders from it.
    Palette: soft pastel-green ground and surfaces, a deeper leaf green as the
    primary, muted lavender as the one accent. Chosen for calm and readability,
@@ -838,6 +838,135 @@ textarea.input {
   margin-block-start: var(--space-3);
   max-width: 52ch;
   color: var(--ink-muted);
+}
+
+.hero-message {
+  margin-block-start: var(--space-5);
+  max-width: 28ch;
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-lg), 2vw, var(--text-xl));
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.door-grid {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-8);
+}
+
+.door-main {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding: var(--space-5);
+  background: var(--primary-soft);
+  color: var(--on-primary-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+}
+
+.door-main h3 {
+  max-width: 17ch;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+.door-main p {
+  max-width: 42ch;
+  color: var(--on-primary-soft);
+}
+
+.door-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.door-main .door-label {
+  color: var(--on-primary-soft);
+}
+
+.door-side {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.door {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+  border-block-start: 1px solid var(--line);
+}
+
+.door h3 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.door p {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  max-width: 44ch;
+}
+
+.door-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  justify-self: start;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.door-link:hover {
+  text-decoration: underline;
+}
+
+.question-list {
+  max-width: 52rem;
+  margin-block-start: var(--space-8);
+  border-block-start: 1px solid var(--line);
+}
+
+.question-item {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-5);
+  border-block-end: 1px solid var(--line);
+}
+
+.question-item h3 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.question-item p {
+  max-width: 62ch;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.question-foot {
+  margin-block-start: var(--space-5);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 60rem) {
+  .door-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .door-main {
+    padding: var(--space-6);
+  }
 }
 
 .index-list {

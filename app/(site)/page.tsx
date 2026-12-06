@@ -4,10 +4,10 @@ import { SosButton } from "@/components/SosButton";
 
 const MODES = [
   {
-    title: "Obrolan bebas",
-    body: "Curhat tanpa arah tertentu. Aku mendengarkan, memvalidasi, dan membantu kamu melihat apa yang sedang terjadi.",
+    title: "Bercerita bebas",
+    body: "Curhat tanpa arah tertentu. Kawan Teduh mendengarkan, memvalidasi, dan membantu kamu melihat apa yang sedang terjadi.",
     href: "/chat?mode=free_chat",
-    action: "Mulai obrolan bebas",
+    action: "Mulai bercerita",
   },
   {
     title: "Check-in suasana hati",
@@ -41,21 +41,44 @@ const MODES = [
   },
 ];
 
+const QUESTIONS = [
+  {
+    question: "Apakah aku harus bercerita untuk mendapatkan bantuan?",
+    answer:
+      "Tidak. Kamu bisa mulai dari informasi di halaman ini. Kalau butuh bantuan nyata, Ruang Pertolongan berisi nomor dan langkah awal tanpa perlu menjelaskan panjang.",
+  },
+  {
+    question: "Siapa yang bisa memakai Rumah Teduh?",
+    answer:
+      "Semua kalangan. Perempuan, laki-laki, remaja, anak, keluarga, dan siapa saja yang merasa perlu ruang aman. Anak dan remaja sebaiknya juga didampingi orang dewasa yang dipercaya.",
+  },
+  {
+    question: "Apakah percakapanku disimpan?",
+    answer:
+      "Riwayat obrolan hanya ada di tab browser dan hilang saat tab ditutup. Pesan tetap diproses penyedia AI pihak ketiga, jadi jangan menulis nama lengkap, alamat, atau nomor telepon.",
+  },
+  {
+    question: "Apakah ini terapi atau diagnosis?",
+    answer:
+      "Bukan. Kawan Teduh adalah pendamping refleksi berbasis AI. Diagnosis dan pengobatan hanya bisa dilakukan psikolog, psikiater, atau dokter.",
+  },
+];
+
 const LIMITS = [
   {
     term: "Tidak mendiagnosis",
     detail:
-      "Hanya psikolog atau psikiater yang bisa menegakkan diagnosis. Aku bisa menjelaskan istilah umum, bukan menilai kondisimu.",
+      "Hanya psikolog atau psikiater yang bisa menegakkan diagnosis. Kawan Teduh bisa menjelaskan istilah umum, bukan menilai kondisimu.",
   },
   {
     term: "Tidak menyarankan obat",
     detail:
-      "Pertanyaan soal obat, dosis, atau terapi medis akan kuarahkan ke dokter atau psikiater.",
+      "Pertanyaan soal obat, dosis, atau terapi medis akan diarahkan ke dokter atau psikiater.",
   },
   {
     term: "Bukan layanan darurat",
     detail:
-      "Kalau kamu dalam bahaya, hubungi 112, 119 ext. 8, atau IGD terdekat. Jangan menunggu balasan dariku.",
+      "Kalau kamu dalam bahaya, hubungi 112, 119 ext. 8, atau IGD terdekat. Jangan menunggu balasan dari AI.",
   },
   {
     term: "Pesan diproses pihak ketiga",
@@ -65,7 +88,7 @@ const LIMITS = [
   {
     term: "Bisa keliru",
     detail:
-      "Aku AI dan bisa salah menangkap ceritamu. Kalau ada yang terasa tidak pas, percayai penilaianmu dan bicara dengan profesional.",
+      "AI bisa salah menangkap ceritamu. Kalau ada yang terasa tidak pas, percayai penilaianmu dan bicara dengan profesional.",
   },
 ];
 
@@ -79,31 +102,35 @@ export default function HomePage() {
               <span />
               <span />
             </span>
-            <h1>Tempat bercerita yang mendengarkan tanpa menghakimi.</h1>
+            <h1>Tempat aman untuk didengar, ruang nyaman untuk dilindungi.</h1>
             <p className="lede">
-              Kawan Pendengar menemani kamu menamai perasaan, melihat pola pikirmu, dan menemukan
-              satu langkah kecil. Dia AI, bukan psikolog, dan tidak menggantikan bantuan
-              profesional.
+              Rumah Teduh membuka tiga pintu untuk siapa saja: bertanya tanpa bercerita, bercerita
+              dengan ditemani, dan mencari pertolongan nyata. Terbuka untuk semua kalangan.
+            </p>
+            <p className="hero-message">
+              Kamu tidak harus menceritakan semuanya untuk berhak mendapatkan pertolongan.
             </p>
 
             <a className="btn btn-primary hero-cta" href="#mulai">
-              Isi nama samaran
+              Masuk Ruang Bercerita
             </a>
 
             <ul className="hero-points">
               <li>
-                <strong>Boleh mulai dari yang paling sederhana</strong>
-                <span>Tulis satu kalimat tentang harimu. Tidak perlu rapi atau lengkap.</span>
+                <strong>Mulai dari bertanya</strong>
+                <span>
+                  Kamu bisa membaca informasi dulu, tanpa menceritakan pengalaman pribadi.
+                </span>
               </li>
               <li>
                 <strong>Kamu yang memegang ceritamu</strong>
                 <span>
-                  Riwayat hanya ada di tab ini dan hilang saat tab ditutup. Kami tidak menyimpannya
-                  di server.
+                  Riwayat hanya ada di tab ini dan hilang saat tab ditutup. Pesan diproses penyedia
+                  AI, jadi hindari data pribadi.
                 </span>
               </li>
               <li>
-                <strong>Bantuan nyata selalu satu ketukan</strong>
+                <strong>Pertolongan tetap satu ketukan</strong>
                 <span>
                   Tombol Bantuan Darurat berisi nomor layanan yang bisa dihubungi kapan saja.
                 </span>
@@ -112,10 +139,91 @@ export default function HomePage() {
           </div>
 
           <aside className="hero-aside" id="mulai" aria-labelledby="mulai-judul">
-            <h2 id="mulai-judul">Mulai dengan nama samaran</h2>
-            <p>Tanpa email, tanpa kata sandi. Cukup nama yang ingin kamu pakai di sini.</p>
+            <h2 id="mulai-judul">Masuk Ruang Bercerita</h2>
+            <p>Cukup nama samaran. Tanpa email, tanpa kata sandi. Kamu bisa berhenti kapan saja.</p>
             <OnboardingForm />
           </aside>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="pintu-judul">
+        <div className="wrap">
+          <span className="breath" aria-hidden="true">
+            <span />
+            <span />
+          </span>
+          <h2 id="pintu-judul">Tiga pintu, satu tempat aman</h2>
+          <p className="section-lede">
+            Tidak semua orang datang untuk bercerita. Pilih pintu yang paling nyaman hari ini.
+          </p>
+
+          <div className="door-grid">
+            <article className="door-main">
+              <span className="door-label">Ruang Bercerita</span>
+              <h3>Ditemani untuk menamai apa yang terasa berat.</h3>
+              <p>
+                Ruang refleksi bersama Kawan Teduh, AI yang mendengarkan tanpa menghakimi. Bukan
+                terapi, bukan diagnosis, dan bukan pengganti profesional.
+              </p>
+              <Link className="btn btn-primary" href="/chat">
+                Masuk Ruang Bercerita
+              </Link>
+            </article>
+
+            <div className="door-side">
+              <article className="door">
+                <span className="door-label">Ruang Bertanya</span>
+                <h3>Informasi dulu, tanpa perlu bercerita.</h3>
+                <p>
+                  Baca jawaban tentang cara kerja ruang ini, privasi, dan langkah awal sebelum
+                  memutuskan.
+                </p>
+                <a className="door-link" href="#bertanya">
+                  Baca tanpa bercerita
+                </a>
+              </article>
+
+              <article className="door">
+                <span className="door-label">Ruang Pertolongan</span>
+                <h3>Bantuan nyata saat kamu butuh.</h3>
+                <p>
+                  Nomor layanan, langkah awal, dan rujukan profesional untuk situasi yang tidak bisa
+                  ditangani AI.
+                </p>
+                <Link className="door-link" href="/bantuan">
+                  Buka kontak pertolongan
+                </Link>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="bertanya" aria-labelledby="tanya-judul">
+        <div className="wrap">
+          <span className="breath" aria-hidden="true">
+            <span />
+            <span />
+          </span>
+          <h2 id="tanya-judul">Ruang Bertanya</h2>
+          <p className="section-lede">
+            Tempat mencari informasi tanpa harus menceritakan pengalaman pribadi. Kamu bisa membaca
+            dulu, lalu memutuskan apakah ingin masuk ke Ruang Bercerita atau Ruang Pertolongan.
+          </p>
+
+          <div className="question-list">
+            {QUESTIONS.map((item) => (
+              <div className="question-item" key={item.question}>
+                <h3>{item.question}</h3>
+                <p>{item.answer}</p>
+              </div>
+            ))}
+          </div>
+
+          <p className="question-foot">
+            Ingin tahu lebih banyak? <Link href="/privasi">Baca kebijakan privasi</Link> atau{" "}
+            <Link href="/bantuan">lihat kontak pertolongan</Link>.
+          </p>
         </div>
       </section>
 
@@ -125,10 +233,10 @@ export default function HomePage() {
             <span />
             <span />
           </span>
-          <h2 id="cara-judul">Enam cara menemani</h2>
+          <h2 id="cara-judul">Di dalam Ruang Bercerita</h2>
           <p className="section-lede">
-            Pilih yang paling dekat dengan kebutuhanmu hari ini. Semua mode tetap mengikuti aturan
-            keselamatan yang sama.
+            Enam cara menemani, dari bercerita bebas sampai latihan menenangkan. Semua mengikuti
+            aturan keselamatan yang sama.
           </p>
 
           <ul className="index-list">
@@ -167,11 +275,11 @@ export default function HomePage() {
               <h3>Kalau kamu sedang dalam bahaya</h3>
               <p>
                 Hubungi bantuan sekarang, jangan menunggu balasan dari AI. Kamu tidak perlu
-                menjelaskan panjang di telepon.
+                menjelaskan panjang di telepon. Ruang Pertolongan terbuka untuk siapa saja.
               </p>
               <SosButton />
               <Link className="btn btn-secondary btn-block" href="/bantuan">
-                Lihat semua kontak bantuan
+                Buka Ruang Pertolongan
               </Link>
             </div>
           </div>

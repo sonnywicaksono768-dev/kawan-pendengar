@@ -56,7 +56,7 @@ function safeFilename(value: string): string {
     .replace(/[^\p{L}\p{N} _-]/gu, "")
     .trim()
     .slice(0, 60);
-  return cleaned || "kawan-pendengar";
+  return cleaned || "rumah-teduh";
 }
 
 function saveTextFile(content: string, filename: string) {
@@ -145,10 +145,22 @@ export function ChatRoom() {
   }, [ready, profile, mode, messages, crisisMode]);
 
   useEffect(() => {
-    const element = logRef.current?.lastElementChild;
-    if (!element) return;
-    element.scrollIntoView({ block: "nearest" });
-  }, [messages, sending]);
+    if (!ready || messages.length === 0) return;
+    const log = logRef.current;
+    if (!log) return;
+
+    // Halaman chat memakai scroll dokumen dan composer sticky. Menggulir ke
+    // bawah dokumen membuat pesan terbaru selalu muncul di atas composer.
+    const frame = requestAnimationFrame(() => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: reduced ? "auto" : "smooth",
+      });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [ready, messages, sending]);
 
   const postChat = useCallback(
     async (
@@ -307,14 +319,14 @@ export function ChatRoom() {
 
   function downloadSummary() {
     if (!summary) return;
-    saveTextFile(summary, "ringkasan-kawan-pendengar.txt");
+    saveTextFile(summary, "ringkasan-rumah-teduh.txt");
   }
 
   function downloadTranscript() {
     if (messages.length === 0 || !profile) return;
     saveTextFile(
       formatTranscript(profile.nickname, messages),
-      `obrolan-${safeFilename(profile.nickname)}.txt`,
+      `ruang-bercerita-${safeFilename(profile.nickname)}.txt`,
     );
   }
 
@@ -358,7 +370,7 @@ export function ChatRoom() {
       <div className="chat-shell">
         <div className="wrap chat-main">
           <p className="notice" role="status">
-            Menyiapkan ruang obrolan...
+            Menyiapkan Ruang Bercerita...
           </p>
         </div>
       </div>
@@ -392,7 +404,7 @@ export function ChatRoom() {
       <div className="chat-top">
         <div className="wrap chat-top-inner">
           <div className="chat-identity">
-            <h1 className="chat-title">Ruang obrolan</h1>
+            <h1 className="chat-title">Ruang Bercerita</h1>
             <span className="chat-note">Kamu sedang berbicara dengan AI.</span>
             {crisisMode && <span className="chat-note">Mode hati-hati aktif</span>}
           </div>

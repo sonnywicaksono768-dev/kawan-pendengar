@@ -9,7 +9,7 @@
 3. Isi **nama samaran**, 2 sampai 24 karakter. Tidak perlu nama asli.
 4. Pilih kelompok usia dan baca keterangan yang muncul.
 5. Baca batas layanan dan berikan persetujuan jika setuju.
-6. Tekan **Mulai ngobrol**.
+6. Tekan **Masuk Ruang Bercerita**.
 
 Tidak ada pendaftaran akun atau password pengguna. Pilihan usia dipakai pada onboarding; saat ini pilihan tersebut bukan parameter yang otomatis mengubah model AI menjadi layanan khusus anak.
 
@@ -51,7 +51,7 @@ Umpan balik saat ini hanya penghitung sementara pada proses server. Ini bukan si
 2. Tekan **Buat ringkasan**, lalu tunggu hasilnya.
 3. Gunakan **Salin ringkasan** atau **Unduh ringkasan** bila ingin menyimpan sendiri.
 
-File unduhan bernama `ringkasan-kawan-pendengar.txt`. Isinya rangkuman, bukan seluruh transkrip. Ringkasan yang belum disimpan dapat hilang saat halaman dimuat ulang.
+File unduhan bernama `ringkasan-rumah-teduh.txt`. Isinya rangkuman, bukan seluruh transkrip. Ringkasan yang belum disimpan dapat hilang saat halaman dimuat ulang.
 
 Unduhan dan teks yang sudah disalin berada di perangkat/clipboard pengguna. Mengakhiri sesi tidak menghapus salinan tersebut. Perlakukan ringkasan sebagai data pribadi.
 
@@ -76,6 +76,6 @@ Jangan menelepon nomor darurat hanya untuk menguji tombol. Pengelola cukup memer
 
 ## Tema dan navigasi
 
-Gunakan tombol tema di header untuk berpindah terang/gelap. Tema mengikuti sistem bila belum dipilih dan pilihan disimpan untuk sesi browser. Menu **Ruang obrolan**, **Bantuan**, dan **Privasi** ada di header; membuka chat tanpa profil akan mengarahkan pengguna untuk memulai dari halaman depan.
+Gunakan tombol tema di header untuk berpindah terang/gelap. Tema mengikuti sistem bila belum dipilih dan pilihan disimpan untuk sesi browser. Menu **Bertanya**, **Bercerita**, dan **Pertolongan** ada di header; membuka chat tanpa profil akan mengarahkan pengguna untuk memulai dari halaman depan.
 
 Jika tombol tidak terlihat di HP, gulir halaman dan pastikan tidak sedang memakai versi cache lama. UI responsif terbaru hanya terlihat di website publik setelah dipublikasikan dari versi lokal.

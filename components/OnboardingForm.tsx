@@ -175,7 +175,7 @@ export function OnboardingForm() {
       </label>
 
       <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
-        {submitting ? "Membuka ruang obrolan..." : "Mulai ngobrol"}
+        {submitting ? "Membuka Ruang Bercerita..." : "Masuk Ruang Bercerita"}
       </button>
     </form>
   );

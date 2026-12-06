@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Privasi",
   description:
-    "Data apa yang diproses Kawan Pendengar, siapa yang memprosesnya, dan apa yang tidak disimpan.",
+    "Data apa yang diproses Rumah Teduh, siapa yang memprosesnya, dan apa yang tidak disimpan.",
 };
 
 export default function PrivasiPage() {
@@ -92,15 +92,16 @@ export default function PrivasiPage() {
           <h2>Pengguna di bawah 18 tahun</h2>
           <p>
             Kalau kamu masih di bawah 18, sebaiknya cerita ini juga dibicarakan dengan orang dewasa
-            yang kamu percaya. Untuk kasus kekerasan terhadap perempuan dan anak, hubungi SAPA 129.
-            Lihat halaman <Link href="/bantuan">Bantuan</Link>.
+            yang kamu percaya. Untuk kekerasan dalam rumah tangga atau kekerasan terhadap perempuan
+            dan anak, SAPA 129 bisa dihubungi. Untuk kebutuhan lain, lihat{" "}
+            <Link href="/bantuan">Ruang Pertolongan</Link>.
           </p>
 
           <div className="notice">
             Data kesehatan mental termasuk data pribadi yang bersifat spesifik menurut UU
             Pelindungan Data Pribadi. Kebijakan ini adalah draf dan perlu ditinjau sebelum rilis
-            luas. Lihat juga <Link href="/bantuan">halaman bantuan</Link> untuk layanan nyata yang
-            bisa dihubungi.
+            luas. Lihat juga <Link href="/bantuan">Ruang Pertolongan</Link> untuk layanan nyata
+            yang bisa dihubungi.
           </div>
         </div>
       </div>

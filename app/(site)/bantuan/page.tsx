@@ -4,8 +4,8 @@ import { HOTLINES, hotlineLabel } from "@/data/hotlines";
 import { SosButton } from "@/components/SosButton";
 
 export const metadata: Metadata = {
-  title: "Bantuan darurat",
-  description: "Nomor layanan darurat dan langkah awal saat kamu merasa tidak aman.",
+  title: "Ruang Pertolongan",
+  description: "Nomor layanan, langkah awal, dan rujukan saat kamu butuh bantuan nyata.",
 };
 
 export default function BantuanPage() {
@@ -17,10 +17,11 @@ export default function BantuanPage() {
             <span />
             <span />
           </span>
-          <h1>Bantuan darurat dan layanan nyata</h1>
+          <h1>Ruang Pertolongan</h1>
           <p>
-            Kalau kamu merasa tidak aman, hubungi salah satu nomor di bawah sekarang. Kamu tidak
-            perlu menjelaskan panjang, cukup bilang kamu butuh bantuan.
+            Kalau kamu merasa tidak aman atau butuh bantuan nyata, hubungi salah satu nomor di
+            bawah. Ruang ini terbuka untuk semua kalangan. Kamu tidak perlu menceritakan semuanya,
+            cukup bilang kamu butuh bantuan.
           </p>
         </div>
 

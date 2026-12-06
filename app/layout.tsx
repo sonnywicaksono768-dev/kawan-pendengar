@@ -20,12 +20,12 @@ const fraunces = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "Kawan Pendengar, pendamping refleksi diri",
-    template: "%s | Kawan Pendengar",
+    default: "Rumah Teduh, ruang aman untuk didengar dan dilindungi",
+    template: "%s | Rumah Teduh",
   },
   description:
-    "Ruang bercerita berbasis AI untuk menamai perasaan dan menemukan langkah kecil. Bukan pengganti psikolog atau layanan darurat.",
-  applicationName: "Kawan Pendengar",
+    "Ruang aman digital untuk bertanya, bercerita, dan mencari pertolongan. Terbuka untuk semua kalangan. Bukan pengganti psikolog atau layanan darurat.",
+  applicationName: "Rumah Teduh",
   robots: { index: true, follow: true },
 };
 

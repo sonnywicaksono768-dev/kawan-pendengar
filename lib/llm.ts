@@ -117,7 +117,7 @@ async function callOpenAiCompatible(
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${key}`,
-      ...(provider === "openrouter" ? { "X-Title": "Kawan Pendengar" } : {}),
+      ...(provider === "openrouter" ? { "X-Title": "Rumah Teduh" } : {}),
     },
     body: JSON.stringify({
       model,

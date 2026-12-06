@@ -1,4 +1,4 @@
-# Panduan Kawan Pendengar
+# Panduan Rumah Teduh
 
 Diperiksa pada 10 November 2026. Mulai membaca dari file ini.
 

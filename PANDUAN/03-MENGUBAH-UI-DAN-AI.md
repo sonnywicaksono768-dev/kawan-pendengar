@@ -16,9 +16,9 @@ Semua perubahan dilakukan di berkas sumber. Jangan mengedit isi `.next`, `node_m
 | `app/(site)/bantuan/page.tsx` | Halaman bantuan, nomor darurat, dan latihan statis | Mengubah teks bantuan |
 | `app/(site)/privasi/page.tsx` | Kebijakan privasi dan batas layanan | Mengubah teks privasi |
 | `app/(site)/layout.tsx` | Header dan footer halaman publik | Menambah halaman publik baru |
-| `app/chat/page.tsx` | Pembungkus halaman ruang obrolan | Mengubah kerangka chat |
+| `app/chat/page.tsx` | Pembungkus halaman Ruang Bercerita | Mengubah kerangka chat |
 | `components/OnboardingForm.tsx` | Nama samaran, usia, persetujuan, dan pesan kesalahan | Mengubah formulir awal |
-| `components/ChatRoom.tsx` | Keadaan chat, pilihan mode, ringkasan, dan hapus sesi | Mengubah alur ruang obrolan |
+| `components/ChatRoom.tsx` | Keadaan chat, pilihan mode, ringkasan, dan hapus sesi | Mengubah alur Ruang Bercerita |
 | `components/ChatWindow.tsx` | Gelembung pesan, umpan balik, dan daftar hotline | Mengubah tampilan pesan |
 | `components/MessageInput.tsx` | Kotak pesan, penghitung karakter, dan tombol kirim | Mengubah cara mengirim pesan |
 | `components/ModeSelector.tsx` | Dropdown di layar kecil dan tab di layar lebar | Mengubah nama atau urutan mode |

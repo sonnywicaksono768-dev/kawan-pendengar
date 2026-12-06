@@ -1,10 +1,10 @@
 @echo off
 setlocal EnableExtensions
-title Kawan Pendengar - Setup
+title Rumah Teduh - Setup
 cd /d "%~dp0"
 
 echo ==========================================
-echo  Kawan Pendengar - Setup
+echo  Rumah Teduh - Setup
 echo ==========================================
 echo.
 echo Folder: "%CD%"
@@ -38,7 +38,7 @@ if /I "%~1"=="--check" (
 )
 
 echo [3/3] Menjalankan web...
-start "Kawan Pendengar" cmd /k "npm run dev -- --hostname 127.0.0.1 --port 3000"
+start "Rumah Teduh" cmd /k "npm run dev -- --hostname 127.0.0.1 --port 3000"
 echo Menunggu web siap...
 set /a tries=0
 :wait_server
@@ -54,13 +54,13 @@ start "" "http://127.0.0.1:3000"
 goto :server_open
 
 :server_timeout
-echo Web belum merespons. Browser tetap dibuka; cek jendela Kawan Pendengar untuk pesan error.
+echo Web belum merespons. Browser tetap dibuka; cek jendela Rumah Teduh untuk pesan error.
 start "" "http://127.0.0.1:3000"
 
 :server_open
 echo.
 echo Web berjalan di http://127.0.0.1:3000
-echo Tutup jendela Kawan Pendengar untuk menghentikan web.
+echo Tutup jendela Rumah Teduh untuk menghentikan web.
 echo Untuk AI lewat Vercel, buka PANDUAN\01-MENYALAKAN-DAN-MEMATIKAN.md
 echo Untuk deploy, buka PANDUAN\04-DEPLOY-KE-VERCEL.md
 echo.

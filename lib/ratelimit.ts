@@ -15,7 +15,7 @@ type Bucket = {
 const memory = new Map<string, Bucket>();
 
 function hashIp(ip: string): string {
-  const salt = config.ipSalt || "kawan-pendengar-development-salt";
+  const salt = config.ipSalt || "rumah-teduh-development-salt";
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
 }
 

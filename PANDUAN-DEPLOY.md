@@ -1,4 +1,4 @@
-# Panduan Rilis Kawan Pendengar
+# Panduan Rilis Rumah Teduh
 
 Status per 9 November 2026: aplikasi berjalan lokal di `http://localhost:3100` dengan provider demo. Belum ada repo git, belum ada deployment, dan belum ada kunci API produksi.
 
@@ -50,7 +50,7 @@ npm run dev -- --port 3100
 
 Lakukan berurutan, catat hasilnya:
 
-- [ ] Isi nama samaran, pilih usia, centang persetujuan, klik "Mulai ngobrol".
+- [ ] Isi nama samaran, pilih usia, centang persetujuan, klik "Masuk Ruang Bercerita".
 - [ ] Kirim satu pesan biasa, balasan muncul.
 - [ ] Klik "Membantu" dan "Kurang pas", pesan terima kasih muncul.
 - [ ] Buka tab Check-in, Catatan pikiran, Nilai, Latihan, Ringkasan.
@@ -149,7 +149,7 @@ git rm --cached .env.local
 Commit dan push:
 
 ```bash
-git commit -m "Kawan Pendengar: pendamping refleksi berbasis AI"
+git commit -m "Rumah Teduh: ruang aman untuk bertanya, bercerita, dan mencari pertolongan"
 ```
 
 Buat repo kosong di GitHub tanpa README, tanpa gitignore, tanpa license. Lalu:

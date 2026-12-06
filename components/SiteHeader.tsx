@@ -6,9 +6,9 @@ import { SosButton } from "@/components/SosButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const NAV = [
-  { href: "/chat", label: "Ruang obrolan" },
-  { href: "/bantuan", label: "Bantuan" },
-  { href: "/privasi", label: "Privasi" },
+  { href: "/#bertanya", label: "Bertanya" },
+  { href: "/chat", label: "Bercerita" },
+  { href: "/bantuan", label: "Pertolongan" },
 ];
 
 export function SiteHeader() {
@@ -19,7 +19,7 @@ export function SiteHeader() {
       <div className="wrap header-inner">
         <Link className="brand" href="/">
           <span className="brand-mark" aria-hidden="true" />
-          Kawan Pendengar
+          Rumah Teduh
         </Link>
 
         <nav className="site-nav" aria-label="Navigasi utama">

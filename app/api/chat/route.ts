@@ -113,12 +113,17 @@ export async function POST(request: NextRequest) {
 
   const references = selectKnowledge(latest);
   const modelMessages = buildModelMessages({ mode, messages, references });
+  // Ringkasan dibuat lebih dingin agar model tidak menambah detail dari contoh.
+  const requestParams = {
+    ...generationParams,
+    temperature: mode === "summary" ? 0.2 : generationParams.temperature,
+  };
 
   try {
     let reply = await generate({
       messages: modelMessages,
       model: "",
-      ...generationParams,
+      ...requestParams,
     });
 
     let guard = checkOutput(reply);
@@ -132,7 +137,7 @@ export async function POST(request: NextRequest) {
           { role: "user", content: REGENERATION_INSTRUCTION },
         ],
         model: "",
-        ...generationParams,
+        ...requestParams,
       });
       guard = checkOutput(reply);
 

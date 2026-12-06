@@ -1,0 +1,7 @@
+.env*
+*.log
+.next
+node_modules
+tsconfig.tsbuildinfo
+audit-server.log
+dev.log

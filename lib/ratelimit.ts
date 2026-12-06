@@ -21,6 +21,11 @@ function hashIp(ip: string): string {
 
 function memoryIncrement(key: string, windowSeconds: number): { count: number; expiresAt: number } {
   const now = Date.now();
+  if (memory.size > 500) {
+    for (const [k, bucket] of memory.entries()) {
+      if (bucket.expiresAt <= now) memory.delete(k);
+    }
+  }
   const existing = memory.get(key);
   if (!existing || existing.expiresAt <= now) {
     const bucket = { count: 1, expiresAt: now + windowSeconds * 1000 };

@@ -31,6 +31,7 @@ export function MessageInput({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.nativeEvent.isComposing) return;
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       if (!empty && !over && !sending && !disabled) onSubmit();

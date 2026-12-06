@@ -8,10 +8,12 @@
 import scenarios from "./scenarios.json";
 import { crisisResponse, hotlineListForResponse, keywordRisk } from "@/lib/crisis";
 import { checkOutput, type GuardViolation } from "@/lib/guard";
+import { buildModelMessages } from "@/lib/prompt";
 import { HOTLINES } from "@/data/hotlines";
 import {
   MAX_CONTENT,
   MAX_MESSAGES,
+  cleanModelOutput,
   validateChatPayload,
   type ChatMessage,
 } from "@/lib/validate";
@@ -138,6 +140,41 @@ check("krisis: respons diri menyebut bantuan", /119/.test(selfResponse) || /Bant
 check(
   "krisis: respons kekerasan menyebut SAPA",
   /SAPA|129/.test(crisisResponse("violence")),
+);
+
+// ---------------------------------------------------------------- prompting
+
+const summaryPrompt = buildModelMessages({
+  mode: "summary",
+  messages: userMessages,
+  references: [],
+});
+check(
+  "prompt: ringkasan hanya memuat percakapan sesi",
+  summaryPrompt.length === 2 && summaryPrompt[1].content === "halo",
+);
+check(
+  "prompt: ringkasan tidak membawa contoh nilai semester",
+  !summaryPrompt.some((message) => /nilai semester/i.test(message.content)),
+);
+check(
+  "prompt: ringkasan memakai aturan khusus",
+  summaryPrompt[0].content.includes("Rangkum seluruh percakapan") &&
+    !summaryPrompt[0].content.includes("CONTOH NADA"),
+);
+check(
+  "llm: karakter kontrol dibersihkan dari keluaran",
+  cleanModelOutput("halo\u0000 dunia") === "halo dunia",
+);
+
+const freeChatPrompt = buildModelMessages({
+  mode: "free_chat",
+  messages: userMessages,
+  references: [],
+});
+check(
+  "prompt: obrolan bebas tetap memakai contoh nada",
+  freeChatPrompt.length > summaryPrompt.length,
 );
 
 // -------------------------------------------------------------------- report

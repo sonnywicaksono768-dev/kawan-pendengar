@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { saveProfile } from "@/lib/session";
+import { CHAT_MODES } from "@/lib/validate";
 
 type AgeGroup = "under18" | "adult";
 
@@ -42,12 +43,26 @@ export function OnboardingForm() {
 
     setError(null);
     setSubmitting(true);
-    saveProfile({
+    const saved = saveProfile({
       nickname: clean,
       ageGroup,
       consentAt: new Date().toISOString(),
     });
-    router.push("/chat");
+    if (!saved) {
+      setSubmitting(false);
+      setError(
+        "Browser memblokir penyimpanan sesi. Izinkan penyimpanan situs ini, lalu coba lagi.",
+      );
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("mode");
+    const target =
+      requested && (CHAT_MODES as readonly string[]).includes(requested)
+        ? `/chat?mode=${requested}`
+        : "/chat";
+    router.push(target);
   }
 
   return (
@@ -80,7 +95,10 @@ export function OnboardingForm() {
           id={nicknameId}
           className="input"
           value={nickname}
-          onChange={(event) => setNickname(event.target.value)}
+          onChange={(event) => {
+            setNickname(event.target.value);
+            if (error) setError(null);
+          }}
           placeholder="misalnya: langit"
           maxLength={24}
           autoComplete="off"
@@ -103,7 +121,10 @@ export function OnboardingForm() {
               name="age-group"
               value="adult"
               checked={ageGroup === "adult"}
-              onChange={() => setAgeGroup("adult")}
+              onChange={() => {
+                setAgeGroup("adult");
+                if (error) setError(null);
+              }}
             />
             <span>
               <strong>18 tahun ke atas</strong>
@@ -116,7 +137,10 @@ export function OnboardingForm() {
               name="age-group"
               value="under18"
               checked={ageGroup === "under18"}
-              onChange={() => setAgeGroup("under18")}
+              onChange={() => {
+                setAgeGroup("under18");
+                if (error) setError(null);
+              }}
             />
             <span>
               <strong>Di bawah 18 tahun</strong>
@@ -139,7 +163,10 @@ export function OnboardingForm() {
           id={consentId}
           type="checkbox"
           checked={consent}
-          onChange={(event) => setConsent(event.target.checked)}
+          onChange={(event) => {
+            setConsent(event.target.checked);
+            if (error) setError(null);
+          }}
         />
         <span>
           <strong>Aku sudah membaca dan setuju dengan penjelasan di atas.</strong>

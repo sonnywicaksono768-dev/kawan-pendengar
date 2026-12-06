@@ -34,17 +34,23 @@ function read<T>(key: string): T | null {
   }
 }
 
-function write(key: string, value: unknown): void {
-  if (typeof window === "undefined") return;
+function write(key: string, value: unknown): boolean {
+  if (typeof window === "undefined") return false;
   try {
     window.sessionStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
     // Storage can be full or blocked. Losing history is acceptable; crashing is not.
+    return false;
   }
 }
 
 export function loadSession(): SessionState | null {
-  return read<SessionState>(SESSION_KEY);
+  const session = read<SessionState>(SESSION_KEY);
+  if (!session || !Array.isArray(session.messages) || typeof session.mode !== "string") {
+    return null;
+  }
+  return session;
 }
 
 export function saveSession(state: SessionState): void {
@@ -53,20 +59,37 @@ export function saveSession(state: SessionState): void {
 
 export function clearSession(): void {
   if (typeof window === "undefined") return;
-  window.sessionStorage.removeItem(SESSION_KEY);
+  try {
+    window.sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    // A blocked storage must not strand the user inside the session screen.
+  }
 }
 
 export function loadProfile(): Profile | null {
-  return read<Profile>(PROFILE_KEY);
+  const profile = read<Profile>(PROFILE_KEY);
+  if (
+    !profile ||
+    typeof profile.nickname !== "string" ||
+    profile.nickname.trim().length === 0 ||
+    (profile.ageGroup !== "adult" && profile.ageGroup !== "under18")
+  ) {
+    return null;
+  }
+  return profile;
 }
 
-export function saveProfile(profile: Profile): void {
-  write(PROFILE_KEY, profile);
+export function saveProfile(profile: Profile): boolean {
+  return write(PROFILE_KEY, profile);
 }
 
 export function clearProfile(): void {
   if (typeof window === "undefined") return;
-  window.sessionStorage.removeItem(PROFILE_KEY);
+  try {
+    window.sessionStorage.removeItem(PROFILE_KEY);
+  } catch {
+    // A blocked storage must not strand the user inside the session screen.
+  }
 }
 
 /** The server receives at most the last 15 messages. */
@@ -75,7 +98,7 @@ export function trimForServer(messages: ChatMessage[], limit = 15): ChatMessage[
 }
 
 export function formatTranscript(nickname: string, messages: ChatMessage[]): string {
-  const header = `Ringkasan sesi Kawan Pendengar${nickname ? ` untuk ${nickname}` : ""}\n`;
+  const header = `Transkrip obrolan Kawan Pendengar${nickname ? ` untuk ${nickname}` : ""}\n`;
   const body = messages
     .map((message) => `${message.role === "user" ? "Kamu" : "Kawan Pendengar"}: ${message.content}`)
     .join("\n\n");

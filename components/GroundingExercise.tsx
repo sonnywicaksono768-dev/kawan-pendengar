@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type ExerciseId = "five-senses" | "box-breathing";
 
@@ -34,6 +34,11 @@ const EXERCISES: Record<
   },
 };
 
+const EXERCISE_TABS: Array<{ id: ExerciseId; label: string }> = [
+  { id: "five-senses", label: "Grounding 5-4-3-2-1" },
+  { id: "box-breathing", label: "Pernapasan kotak" },
+];
+
 type GroundingExerciseProps = {
   onBack: () => void;
 };
@@ -44,10 +49,32 @@ export function GroundingExercise({ onBack }: GroundingExerciseProps) {
   const current = EXERCISES[exercise];
   const steps = current.steps;
   const last = steps.length - 1;
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   function choose(next: ExerciseId) {
     setExercise(next);
     setStep(0);
+  }
+
+  function onTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, index: number) {
+    const tabLast = EXERCISE_TABS.length - 1;
+    let next = index;
+
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      next = index === tabLast ? 0 : index + 1;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      next = index === 0 ? tabLast : index - 1;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = tabLast;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    choose(EXERCISE_TABS[next].id);
+    tabRefs.current[next]?.focus();
   }
 
   return (
@@ -56,27 +83,29 @@ export function GroundingExercise({ onBack }: GroundingExerciseProps) {
       <p>{current.intro}</p>
 
       <div className="mode-tabs" role="tablist" aria-label="Pilih latihan">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={exercise === "five-senses"}
-          className="mode-tab"
-          onClick={() => choose("five-senses")}
-        >
-          Grounding 5-4-3-2-1
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={exercise === "box-breathing"}
-          className="mode-tab"
-          onClick={() => choose("box-breathing")}
-        >
-          Pernapasan kotak
-        </button>
+        {EXERCISE_TABS.map((item, index) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            id={`exercise-tab-${item.id}`}
+            aria-selected={exercise === item.id}
+            aria-controls="grounding-panel"
+            tabIndex={exercise === item.id ? 0 : -1}
+            ref={(element) => {
+              tabRefs.current[index] = element;
+            }}
+            className="mode-tab"
+            onClick={() => choose(item.id)}
+            onKeyDown={(event) => onTabKeyDown(event, index)}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
 
-      <ol className="exercise-steps">
+      <div id="grounding-panel" role="tabpanel" aria-labelledby={`exercise-tab-${exercise}`}>
+        <ol className="exercise-steps">
         {steps.map((item, index) => (
           <li
             className="exercise-step"
@@ -94,9 +123,10 @@ export function GroundingExercise({ onBack }: GroundingExerciseProps) {
         ))}
       </ol>
 
-      <p className="field-hint" role="status">
-        Langkah {step + 1} dari {steps.length}
-      </p>
+        <p className="field-hint" role="status">
+          Langkah {step + 1} dari {steps.length}
+        </p>
+      </div>
 
       <div className="exercise-actions">
         <button
@@ -110,12 +140,18 @@ export function GroundingExercise({ onBack }: GroundingExerciseProps) {
         <button
           type="button"
           className="btn btn-primary"
-          onClick={() => setStep((value) => Math.min(last, value + 1))}
-          disabled={step === last}
+          onClick={() =>
+            step === last ? onBack() : setStep((value) => Math.min(last, value + 1))
+          }
         >
-          Lanjut
+          {step === last ? "Selesai" : "Lanjut"}
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => setStep(0)}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={() => setStep(0)}
+          disabled={step === 0}
+        >
           Mulai dari awal
         </button>
       </div>

@@ -1,4 +1,4 @@
-import type { ChatMessage, ChatMode } from "@/lib/validate";
+import type { ChatMessage, ChatMode, ModelMessage } from "@/lib/validate";
 import { GENERATION_DEFAULTS } from "@/lib/config";
 
 export const PROMPT_VERSION = "kawan-pendengar-1.1.0";
@@ -72,6 +72,18 @@ Kamu: "Siap, aku dengerin. Cerita aja pelan-pelan, aku di sini."
 Pengguna: "Aku depresi ya?"
 Kamu: "Aku nggak bisa memastikan itu, karena diagnosis hanya bisa dari psikolog atau psikiater. Tapi yang kamu rasakan itu nyata dan layak diperhatikan. Sudah berapa lama perasaan ini ada, dan seberapa ngaruh ke keseharianmu?"`;
 
+const SUMMARY_SYSTEM_PROMPT = `PERAN
+Kamu adalah perangkum sesi "Kawan Pendengar". Tugasmu hanya merangkum percakapan yang diberikan, bukan membalas percakapan itu.
+
+ATURAN
+- Rangkum seluruh percakapan dari pesan pengguna pertama sampai terakhir. Jangan hanya merangkum pesan terakhir.
+- Hanya gunakan hal yang benar-benar disebut pengguna. Jangan menambah detail, contoh, diagnosis, atau emosi yang tidak disebut.
+- Sebutkan emosi yang benar-benar diucapkan pengguna. Jangan menyimpulkan emosi dari situasi atau dari balasan asisten.
+- Sebutkan pola atau pikiran yang dikenali, hal yang bermakna, dan satu sampai dua langkah kecil yang sudah dibicarakan.
+- Tulis 5 sampai 8 kalimat pendek, bahasa Indonesia santai, memakai "kamu".
+- Tanpa daftar bernomor, judul, diagnosis, janji hasil, atau nomor telepon.
+- Kalau percakapan sangat pendek, tulis 3 sampai 5 kalimat yang jujur tanpa mengarang.`;
+
 export const MODE_PROMPTS: Record<ChatMode, string> = {
   free_chat: `MODE: Obrolan bebas.
 Dengarkan, validasi, dan refleksikan. Jangan memaksakan latihan atau pertanyaan tertentu.`,
@@ -84,7 +96,7 @@ Ajukan pertanyaan pemandu dari REFERENSI, satu per balasan, lalu bantu pengguna 
   grounding: `MODE: Latihan menenangkan diri.
 Latihan ini disediakan sistem secara statis. Kamu hanya menemani dan mengingatkan pengguna mengikuti langkah di layar dengan tenang.`,
   summary: `MODE: Ringkasan sesi.
-Rangkum secara singkat: emosi yang muncul, pola atau pikiran yang dikenali, nilai atau hal yang bermakna, dan satu sampai dua langkah kecil. Tulis dalam 5 sampai 8 kalimat pendek, tanpa diagnosis dan tanpa janji hasil.`,
+Rangkum seluruh percakapan, bukan hanya pesan terakhir. Ikuti aturan ringkasan di atas. Jangan menyimpulkan emosi yang tidak disebut pengguna.`,
 };
 
 /**
@@ -127,7 +139,7 @@ export type PromptInput = {
   references: Array<{ title: string; content: string }>;
 };
 
-export function buildModelMessages({ mode, messages, references }: PromptInput): ChatMessage[] {
+export function buildModelMessages({ mode, messages, references }: PromptInput): ModelMessage[] {
   const referenceBlock =
     references.length > 0
       ? `REFERENSI\n${references
@@ -135,11 +147,15 @@ export function buildModelMessages({ mode, messages, references }: PromptInput):
           .join("\n")}\n${REFERENCE_RULE}`
       : `REFERENSI\nTidak ada referensi khusus untuk pesan ini. Jangan mengarang teknik, layanan, atau nomor. ${REFERENCE_RULE}`;
 
-  const systemContent = [SYSTEM_PROMPT, MODE_PROMPTS[mode], referenceBlock].join("\n\n");
+  const systemContent =
+    mode === "summary"
+      ? [SUMMARY_SYSTEM_PROMPT, MODE_PROMPTS.summary].join("\n\n")
+      : [SYSTEM_PROMPT, MODE_PROMPTS[mode], referenceBlock].join("\n\n");
+  const examples = mode === "summary" ? [] : FEW_SHOT;
 
   return [
-    { role: "assistant", content: systemContent },
-    ...FEW_SHOT,
+    { role: "system", content: systemContent },
+    ...examples,
     ...messages,
   ];
 }

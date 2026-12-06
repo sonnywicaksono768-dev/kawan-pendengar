@@ -51,6 +51,6 @@ export function canGenerate(): boolean {
 
 export const GENERATION_DEFAULTS = {
   temperature: 0.5,
-  maxTokens: 300,
+  maxTokens: 700,
   topP: 0.9,
 } as const;

@@ -12,6 +12,7 @@ import { ModeSelector } from "@/components/ModeSelector";
 import {
   clearProfile,
   clearSession,
+  formatTranscript,
   loadProfile,
   loadSession,
   saveSession,
@@ -28,8 +29,14 @@ type ChatApiResponse =
 
 type Rating = "helpful" | "not_helpful";
 
-const FALLBACK_ERROR = "Maaf, aku butuh waktu sejenak untuk berpikir. Bisa ulangi pesannya?";
-const TIMEOUT_ERROR = "Koneksimu sepertinya terputus. Coba lagi ya.";
+type ChatError = {
+  message: string;
+  retryable: boolean;
+  action: "chat" | "summary" | null;
+};
+
+const SERVER_BUSY_ERROR = "Maaf, aku butuh waktu sejenak untuk berpikir. Bisa ulangi pesannya?";
+const CONNECTION_ERROR = "Koneksimu sepertinya terputus. Coba lagi ya.";
 
 const SUGGESTIONS = [
   { text: "Aku capek banget akhir-akhir ini", hint: "Mulai dari rasa lelah" },
@@ -44,6 +51,27 @@ const PLACEHOLDER: Partial<Record<ChatMode, string>> = {
   values_explore: "Kapan terakhir kamu merasa hidup?",
 };
 
+function safeFilename(value: string): string {
+  const cleaned = value
+    .replace(/[^\p{L}\p{N} _-]/gu, "")
+    .trim()
+    .slice(0, 60);
+  return cleaned || "kawan-pendengar";
+}
+
+function saveTextFile(content: string, filename: string) {
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.style.display = "none";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function ChatRoom() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -52,7 +80,7 @@ export function ChatRoom() {
   const [mode, setMode] = useState<ChatMode>("free_chat");
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ChatError | null>(null);
   const [crisisMode, setCrisisMode] = useState(false);
   const [feedback, setFeedback] = useState<Record<string, Rating>>({});
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -67,23 +95,39 @@ export function ChatRoom() {
     const storedSession = loadSession();
     setProfile(storedProfile);
 
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("mode");
+    const requestedMode =
+      requested && (CHAT_MODES as readonly string[]).includes(requested)
+        ? (requested as ChatMode)
+        : null;
+
     if (storedSession) {
       const stored = storedSession.messages.filter(
         (message) => message.role === "user" || message.role === "assistant",
       );
       messagesRef.current = stored;
       setMessages(stored);
-      setMode(
-        (CHAT_MODES as readonly string[]).includes(storedSession.mode)
-          ? (storedSession.mode as ChatMode)
-          : "free_chat",
-      );
+      const storedMode = (CHAT_MODES as readonly string[]).includes(storedSession.mode)
+        ? (storedSession.mode as ChatMode)
+        : "free_chat";
+      setMode(requestedMode ?? storedMode);
       setCrisisMode(Boolean(storedSession.crisisMode));
-    } else {
-      const params = new URLSearchParams(window.location.search);
-      const requested = params.get("mode");
-      if (requested && (CHAT_MODES as readonly string[]).includes(requested)) {
-        setMode(requested as ChatMode);
+    } else if (requestedMode) {
+      setMode(requestedMode);
+    }
+
+    if (requestedMode) {
+      params.delete("mode");
+      const query = params.toString();
+      try {
+        window.history.replaceState(
+          {},
+          "",
+          `${window.location.pathname}${query ? `?${query}` : ""}`,
+        );
+      } catch {
+        // Membersihkan URL bersifat opsional; mode yang dipilih tetap berlaku.
       }
     }
 
@@ -107,7 +151,11 @@ export function ChatRoom() {
   }, [messages, sending]);
 
   const postChat = useCallback(
-    async (payloadMessages: StoredMessage[], requestMode: ChatMode): Promise<ChatApiResponse | null> => {
+    async (
+      payloadMessages: StoredMessage[],
+      requestMode: ChatMode,
+      action: "chat" | "summary",
+    ): Promise<ChatApiResponse | null> => {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 40000);
 
@@ -124,12 +172,23 @@ export function ChatRoom() {
 
         const data = (await response.json().catch(() => null)) as ChatApiResponse | null;
         if (!response.ok || !data || data.type === "error") {
-          setError(data && data.type === "error" ? data.message : FALLBACK_ERROR);
+          const errorData = data?.type === "error" ? data : null;
+          setError({
+            message: errorData ? errorData.message : SERVER_BUSY_ERROR,
+            retryable: errorData
+              ? errorData.retryable
+              : response.status === 429 || response.status >= 500,
+            action,
+          });
           return null;
         }
         return data;
       } catch {
-        setError(controller.signal.aborted ? FALLBACK_ERROR : TIMEOUT_ERROR);
+        setError({
+          message: controller.signal.aborted ? SERVER_BUSY_ERROR : CONNECTION_ERROR,
+          retryable: true,
+          action,
+        });
         return null;
       } finally {
         clearTimeout(timer);
@@ -165,7 +224,7 @@ export function ChatRoom() {
       setSummary(null);
       setSending(true);
 
-      const data = await postChat(next, mode);
+      const data = await postChat(next, mode, "chat");
       if (data) applyResponse(next, data);
       setSending(false);
     },
@@ -179,7 +238,7 @@ export function ChatRoom() {
 
     setError(null);
     setSending(true);
-    const data = await postChat(current, mode);
+    const data = await postChat(current, mode, "chat");
     if (data) applyResponse(current, data);
     setSending(false);
   }
@@ -188,7 +247,11 @@ export function ChatRoom() {
     if (sending) return;
     const base = messagesRef.current;
     if (base.length === 0) {
-      setError("Belum ada obrolan yang bisa diringkas. Mulai bercerita dulu, ya.");
+      setError({
+        message: "Belum ada obrolan yang bisa diringkas. Mulai bercerita dulu, ya.",
+        retryable: false,
+        action: null,
+      });
       return;
     }
 
@@ -205,7 +268,7 @@ export function ChatRoom() {
       },
     ];
 
-    const data = await postChat(payload, "summary");
+    const data = await postChat(payload, "summary", "summary");
     if (data?.type === "reply") setSummary(data.message);
     if (data?.type === "crisis") {
       applyResponse(base, data);
@@ -234,19 +297,25 @@ export function ChatRoom() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      setError("Tidak bisa menyalin otomatis. Blok teksnya lalu salin manual, ya.");
+      setError({
+        message: "Tidak bisa menyalin otomatis. Blok teksnya lalu salin manual, ya.",
+        retryable: false,
+        action: null,
+      });
     }
   }
 
   function downloadSummary() {
     if (!summary) return;
-    const blob = new Blob([summary], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "ringkasan-kawan-pendengar.txt";
-    anchor.click();
-    URL.revokeObjectURL(url);
+    saveTextFile(summary, "ringkasan-kawan-pendengar.txt");
+  }
+
+  function downloadTranscript() {
+    if (messages.length === 0 || !profile) return;
+    saveTextFile(
+      formatTranscript(profile.nickname, messages),
+      `obrolan-${safeFilename(profile.nickname)}.txt`,
+    );
   }
 
   function endSession() {
@@ -261,10 +330,28 @@ export function ChatRoom() {
     if (next !== "summary") setSummary(null);
   }
 
+  function retryLastRequest() {
+    if (!error?.retryable || !error.action || sending) return;
+    if (error.action === "summary") {
+      void createSummary();
+      return;
+    }
+    void retry();
+  }
+
   function pickSuggestion(text: string) {
     setInput(text);
     requestAnimationFrame(() => document.getElementById("chat-input")?.focus());
   }
+
+  const summaryButtonLabel =
+    messages.length === 0
+      ? "Belum ada obrolan"
+      : sending
+        ? "Menyusun ringkasan..."
+        : summary
+          ? "Buat ulang ringkasan"
+          : "Buat ringkasan";
 
   if (!ready) {
     return (
@@ -288,7 +375,10 @@ export function ChatRoom() {
               Persetujuan dan nama samaran dibutuhkan sebelum kamu bisa bercerita di sini. Tidak
               ada email atau kata sandi.
             </p>
-            <Link className="btn btn-primary" href="/">
+            <Link
+              className="btn btn-primary"
+              href={mode === "free_chat" ? "/" : `/?mode=${mode}`}
+            >
               Kembali ke halaman depan
             </Link>
           </div>
@@ -310,6 +400,17 @@ export function ChatRoom() {
           <div className="chat-tools">
             <ModeSelector mode={mode} onChange={changeMode} disabled={sending} />
             <div className="session-tools">
+              {messages.length > 0 && !confirmEnd && (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={downloadTranscript}
+                  title="Unduh percakapan ke berkas teks"
+                >
+                  <Icon name="download" />
+                  Unduh obrolan
+                </button>
+              )}
               {confirmEnd ? (
                 <div className="confirm-row">
                   <span>Hapus seluruh sesi di tab ini?</span>
@@ -345,7 +446,13 @@ export function ChatRoom() {
         role="tabpanel"
         aria-labelledby={`mode-tab-${mode}`}
       >
-        {error && <ErrorBanner message={error} onRetry={retry} onDismiss={() => setError(null)} />}
+        {error && (
+          <ErrorBanner
+            message={error.message}
+            onRetry={error.retryable && error.action ? retryLastRequest : undefined}
+            onDismiss={() => setError(null)}
+          />
+        )}
 
         {mode === "grounding" ? (
           <GroundingExercise onBack={() => changeMode("free_chat")} />
@@ -372,26 +479,45 @@ export function ChatRoom() {
             )}
 
             {messages.length === 0 && !sending ? (
-              <div className="empty-state">
-                <h2>Halo, {profile.nickname}. Mau mulai dari mana?</h2>
-                <p>
-                  Tidak ada jawaban yang benar di sini. Kamu bisa mulai dari satu kalimat, atau
-                  pilih salah satu pembuka di bawah.
-                </p>
-                <div className="suggestions">
-                  {SUGGESTIONS.map((suggestion) => (
+              mode === "summary" ? (
+                <div className="empty-state">
+                  <h2>Belum ada obrolan untuk diringkas</h2>
+                  <p>
+                    Ringkasan dibuat dari percakapan di tab ini. Mulai bercerita dulu, lalu kembali
+                    ke mode Ringkasan.
+                  </p>
+                  <div className="summary-actions">
                     <button
-                      key={suggestion.text}
                       type="button"
-                      className="suggestion"
-                      onClick={() => pickSuggestion(suggestion.text)}
+                      className="btn btn-primary"
+                      onClick={() => changeMode("free_chat")}
                     >
-                      <span>{suggestion.text}</span>
-                      <small>{suggestion.hint}</small>
+                      Kembali ke obrolan
                     </button>
-                  ))}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="empty-state">
+                  <h2>Halo, {profile.nickname}. Mau mulai dari mana?</h2>
+                  <p>
+                    Tidak ada jawaban yang benar di sini. Kamu bisa mulai dari satu kalimat, atau
+                    pilih salah satu pembuka di bawah.
+                  </p>
+                  <div className="suggestions">
+                    {SUGGESTIONS.map((suggestion) => (
+                      <button
+                        key={suggestion.text}
+                        type="button"
+                        className="suggestion"
+                        onClick={() => pickSuggestion(suggestion.text)}
+                      >
+                        <span>{suggestion.text}</span>
+                        <small>{suggestion.hint}</small>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )
             ) : (
               <ChatWindow
                 ref={logRef}
@@ -418,10 +544,10 @@ export function ChatRoom() {
                   type="button"
                   className="btn btn-primary"
                   onClick={createSummary}
-                  disabled={sending}
+                  disabled={sending || messages.length === 0}
                   aria-busy={sending}
                 >
-                  {sending ? "Menyusun ringkasan..." : "Buat ringkasan"}
+                  {summaryButtonLabel}
                 </button>
                 <button
                   type="button"

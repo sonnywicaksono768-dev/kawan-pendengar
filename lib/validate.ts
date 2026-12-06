@@ -9,9 +9,15 @@ export const CHAT_MODES = [
 
 export type ChatMode = (typeof CHAT_MODES)[number];
 export type ChatRole = "user" | "assistant";
+export type ModelRole = "system" | "user" | "assistant";
 
 export type ChatMessage = {
   role: ChatRole;
+  content: string;
+};
+
+export type ModelMessage = {
+  role: ModelRole;
   content: string;
 };
 
@@ -36,6 +42,13 @@ export function cleanContent(value: string): string {
   return value
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
     .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Cleans invisible control characters from model output without flattening line breaks. */
+export function cleanModelOutput(value: string): string {
+  return value
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u206F]/g, "")
     .trim();
 }
 

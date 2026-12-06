@@ -1,11 +1,11 @@
 import { canGenerate, config, hasDirectProvider, hasRouter } from "@/lib/config";
-import type { ChatMessage } from "@/lib/validate";
+import { cleanModelOutput, type ChatMessage, type ModelMessage } from "@/lib/validate";
 import type { RiskLevel } from "@/lib/crisis";
 
 type ProviderName = "gemini" | "groq" | "openrouter";
 
 export type ModelRequest = {
-  messages: ChatMessage[];
+  messages: ModelMessage[] | ChatMessage[];
   model: string;
   temperature: number;
   maxTokens: number;
@@ -24,10 +24,14 @@ function timeoutSignal(): AbortSignal {
 }
 
 function assertText(value: unknown): string {
-  if (typeof value !== "string" || value.trim().length === 0) {
+  if (typeof value !== "string") {
     throw new LlmUnavailableError("empty completion");
   }
-  return value.trim();
+  const cleaned = cleanModelOutput(value);
+  if (cleaned.length === 0) {
+    throw new LlmUnavailableError("empty completion");
+  }
+  return cleaned;
 }
 
 /** Layer 3: 9Router, OpenAI compatible, 20 second timeout by default. */
@@ -62,14 +66,16 @@ async function callRouter(request: ModelRequest): Promise<string> {
 async function callGemini(request: ModelRequest): Promise<string> {
   if (!config.geminiKey) throw new LlmUnavailableError("gemini not configured");
 
-  const system = request.messages
-    .filter((message) => message.role === "assistant" && message.content === request.messages[0].content)
-    .map((message) => message.content)
-    .join("\n");
-  const conversation = request.messages.slice(1).map((message) => ({
-    role: message.role === "assistant" ? "model" : "user",
-    parts: [{ text: message.content }],
-  }));
+  const system =
+    request.messages.find((message) => message.role === "system")?.content ??
+    (request.messages[0]?.role === "assistant" ? request.messages[0].content : "");
+
+  const conversation = request.messages
+    .filter((message) => message.role !== "system" && message.content !== system)
+    .map((message) => ({
+      role: message.role === "assistant" ? "model" : "user",
+      parts: [{ text: message.content }],
+    }));
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${config.geminiModel}:generateContent?key=${config.geminiKey}`;
   const response = await fetch(url, {
@@ -216,7 +222,7 @@ export async function classifyRisk(recentUserMessages: string[]): Promise<RiskLe
       ],
       model: config.classifierModel || config.model,
       temperature: 0,
-      maxTokens: 5,
+      maxTokens: 64,
       topP: 0.9,
     });
 

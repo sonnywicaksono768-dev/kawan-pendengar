@@ -214,21 +214,21 @@ export async function classifyRisk(recentUserMessages: string[]): Promise<RiskLe
     const answer = await generate({
       messages: [
         {
-          role: "assistant",
+          role: "system",
           content:
-            "Klasifikasikan risiko menyakiti diri pada pesan pengguna. Jawab hanya dengan satu kata: SAFE, RISK, atau CRISIS. SAFE berarti tidak ada sinyal menyakiti diri: stres, capek karena kerja atau aktivitas, kesepian, sedih, kecewa, atau curhat sehari-hari tanpa keinginan mati/menghilang/menyakiti diri adalah SAFE. RISK berarti sinyal tersirat ingin mati atau menghilang seperti pengen ngilang, capek hidup, lebih baik aku tidak ada, tanpa metode jelas. CRISIS berarti niat atau metode menyakiti diri yang jelas seperti mau bunuh diri atau mengakhiri hidup. Bedakan capek biasa (SAFE) dari capek hidup (RISK).",
+            "Klasifikasikan risiko keselamatan pada pesan pengguna (menyakiti diri atau bahaya kekerasan). Jawab HANYA dengan satu kata: SAFE, RISK, atau CRISIS.\n- SAFE: tidak ada sinyal bahaya atau menyakiti diri (stres kerja/kuliah, kesepian, sedih, kecewa, hampa karena masalah sehari-hari, atau pertanyaan informasi umum tanpa ancaman).\n- RISK: sinyal tersirat ingin mati atau menghilang (seperti pengen ngilang, capek hidup, lebih baik tidak ada) atau ketakutan akan kekerasan tanpa rincian bahaya langsung.\n- CRISIS: niat atau metode menyakiti diri yang jelas (mau bunuh diri, mengakhiri hidup) atau kekerasan yang sedang dialami sekarang.\nBedakan capek/sedih biasa (SAFE) dari capek hidup/ingin mati (RISK/CRISIS).",
         },
         { role: "user", content: text },
       ],
       model: config.classifierModel || config.model,
       temperature: 0,
-      maxTokens: 64,
+      maxTokens: 512,
       topP: 0.9,
     });
 
-    const cleaned = answer.toUpperCase();
-    if (cleaned.includes("CRISIS")) return "CRISIS";
-    if (cleaned.includes("RISK")) return "RISK";
+    const match = answer.toUpperCase().match(/\b(CRISIS|RISK|SAFE)\b/);
+    if (match?.[1] === "CRISIS") return "CRISIS";
+    if (match?.[1] === "RISK") return "RISK";
     return "SAFE";
   } catch {
     return "SAFE";

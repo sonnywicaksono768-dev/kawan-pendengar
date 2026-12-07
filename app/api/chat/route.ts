@@ -50,8 +50,9 @@ function crisisBody(message: string) {
   };
 }
 
-/** Layer 2 runs only when layer 1 is clean but the message stays emotional. */
-const AMBIGUOUS_EMOTION = /(nyerah|hampa|kosong|tidak ada gunanya|capek|lelah|sendiri|berat|putus asa|overthinking)/;
+/** Layer 2 runs only when layer 1 is clean but the message stays emotional or hints at risk. */
+const AMBIGUOUS_EMOTION =
+  /(nyerah|hampa|kosong|tidak ada gunanya|capek|lelah|sendiri|berat|putus asa|overthinking|takut pulang|main tangan|kasar)/;
 
 export async function POST(request: NextRequest) {
   const limit = await checkRateLimit(clientIp(request));
@@ -111,7 +112,7 @@ export async function POST(request: NextRequest) {
     return json({ type: "error", message: MESSAGES.unavailable, retryable: true }, 503);
   }
 
-  const references = selectKnowledge(latest);
+  const references = selectKnowledge(latest, mode);
   const modelMessages = buildModelMessages({ mode, messages, references });
   // Ringkasan dibuat lebih dingin agar model tidak menambah detail dari contoh.
   const requestParams = {

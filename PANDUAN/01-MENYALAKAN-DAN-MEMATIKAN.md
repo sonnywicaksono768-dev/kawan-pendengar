@@ -17,8 +17,10 @@ Buka http://localhost:20128 di browser laptop. Jika dashboard 9Router sudah terb
 Jika belum berjalan, buka **PowerShell 1** dan jalankan:
 
 ```powershell
-& "C:\Program Files\nodejs\node.exe" "C:\Users\sonny\AppData\Roaming\npm\node_modules\9router\cli.js" --port 20128 --skip-update
+& "C:\Program Files\nodejs\node.exe" "C:\Users\sonny\AppData\Roaming\npm\node_modules\9router\cli.js" --port 20128 --host 127.0.0.1 --skip-update
 ```
+
+Selalu sertakan `--host 127.0.0.1`. Tanpa itu 9Router mendengarkan di semua antarmuka jaringan (0.0.0.0), sehingga dashboard dan API-nya bisa dibuka dari HP atau komputer lain di jaringan yang sama. Dengan `--host 127.0.0.1`, hanya laptop ini yang bisa menghubunginya, sementara tunnel Cloudflare tetap bekerja karena berjalan di laptop yang sama.
 
 Tunggu hingga server siap/menu 9Router muncul. Biarkan PowerShell 1 terbuka dan gunakan menu normal, tidak perlu memilih Hide/background. Opsi `--skip-update` hanya melewati pemeriksaan pembaruan saat startup, bukan alasan untuk mengabaikan maintenance keamanan.
 

@@ -46,5 +46,17 @@
     "tags": ["kesepian", "sendiri", "dukungan", "teman", "keluarga"],
     "title": "Membangun dukungan yang nyata",
     "content": "Bantu pengguna menyebut satu orang yang terasa aman, lalu satu langkah kecil untuk menyapa orang itu, misalnya mengirim pesan singkat. Dukungan nyata tidak menuntut penjelasan panjang, cukup kehadiran."
+  },
+  {
+    "id": "violence-reporting-info",
+    "tags": ["kekerasan", "kdrt", "pelecehan", "lapor", "melapor", "pelaporan", "hak", "korban", "polisi", "hukum"],
+    "title": "Informasi umum tentang kekerasan dan alur pelaporan",
+    "content": "Kekerasan tidak hanya berupa pukulan fisik, tetapi juga kekerasan psikis, seksual, ancaman, pengendalian, dan penelantaran. Korban berhak mendapat rasa aman, didengar tanpa disalahkan, layanan medis/visum di puskesmas atau IGD rumah sakit, dan pendampingan psikologis maupun hukum. Untuk melapor atau berkonsultasi tanpa harus langsung membuat laporan resmi, warga dapat menghubungi SAPA 129 (khusus perempuan dan anak), mendatangi UPTD PPA (Unit Pelaksana Teknis Daerah Perlindungan Perempuan dan Anak) setempat, atau melapor ke unit PPA Kepolisian terdekat. Pilihan untuk melapor kapan saja tetap berada di tangan pengguna."
+  },
+  {
+    "id": "verified-services",
+    "tags": ["layanan", "rujukan", "nomor", "darurat", "sapa", "uptd", "puskesmas", "igd", "banjarmasin"],
+    "title": "Daftar layanan dan kontak terverifikasi Rumah Teduh",
+    "content": "Kontak darurat nasional yang terverifikasi di sistem: Darurat Umum 112 (keadaan mengancam nyawa), Layanan Kesehatan Jiwa Kemenkes 119 ext. 8 (konseling krisis kesehatan jiwa), dan SAPA 129 (pengaduan kekerasan perempuan dan anak). Untuk bantuan langsung tatap muka, arahkan ke IGD rumah sakit terdekat bila tidak aman, atau Puskesmas, konseling kampus, dan UPTD PPA setempat. Jangan mengarang nomor telepon atau alamat lain selain daftar ini dan tombol Bantuan Darurat di layar."
   }
 ]

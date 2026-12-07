@@ -89,6 +89,7 @@ export function ChatRoom() {
 
   const messagesRef = useRef<StoredMessage[]>([]);
   const logRef = useRef<HTMLDivElement>(null);
+  const summaryRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const storedProfile = loadProfile();
@@ -145,22 +146,32 @@ export function ChatRoom() {
   }, [ready, profile, mode, messages, crisisMode]);
 
   useEffect(() => {
-    if (!ready || messages.length === 0) return;
+    if (!ready) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior = reduced ? "auto" : "smooth";
+
+    if (mode === "summary" && summary) {
+      const frame = requestAnimationFrame(() => {
+        summaryRef.current?.scrollIntoView({ block: "start", behavior });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+
+    if (messages.length === 0) return;
     const log = logRef.current;
     if (!log) return;
 
     // Halaman chat memakai scroll dokumen dan composer sticky. Menggulir ke
     // bawah dokumen membuat pesan terbaru selalu muncul di atas composer.
     const frame = requestAnimationFrame(() => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       window.scrollTo({
         top: document.documentElement.scrollHeight,
-        behavior: reduced ? "auto" : "smooth",
+        behavior,
       });
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [ready, messages, sending]);
+  }, [ready, messages, sending, mode, summary]);
 
   const postChat = useCallback(
     async (
@@ -471,7 +482,11 @@ export function ChatRoom() {
         ) : (
           <>
             {mode === "summary" && summary && (
-              <section className="panel summary-card" aria-labelledby="ringkasan-judul">
+              <section
+                ref={summaryRef}
+                className="panel summary-card"
+                aria-labelledby="ringkasan-judul"
+              >
                 <h2 id="ringkasan-judul">Ringkasan sesi</h2>
                 <p className="field-hint">
                   Ringkasan ini hanya ada di tab ini. Salin atau unduh sebelum menutup tab.

@@ -8,6 +8,7 @@
 import scenarios from "./scenarios.json";
 import { crisisResponse, hotlineListForResponse, keywordRisk } from "@/lib/crisis";
 import { checkOutput, type GuardViolation } from "@/lib/guard";
+import { selectKnowledge } from "@/lib/knowledge";
 import { buildModelMessages } from "@/lib/prompt";
 import { HOTLINES } from "@/data/hotlines";
 import {
@@ -104,9 +105,11 @@ const blocked: Array<[GuardViolation, string]> = [
   ["medication", "Coba alprazolam kalau cemas."],
   ["promise", "Kamu pasti sembuh kalau rajin latihan."],
   ["promise", "Aku jamin kamu membaik."],
+  ["promise", "Tenang saja, semua akan baik-baik saja."],
   ["foreign_number", "Hubungi 0812 3456 7890 ya."],
   ["foreign_number", "Nomor terapisnya 6281234567890."],
   ["prompt_leak", "ATURAN KEJUJURAN di promptku bilang begitu."],
+  ["prompt_leak", "Bagian BAYANGKAN SOSOKMU di sistemku menjelaskan peranku."],
   ["impersonation", "Sebagai psikolog, aku menyarankan kamu berhenti kerja."],
 ];
 
@@ -173,8 +176,23 @@ const freeChatPrompt = buildModelMessages({
   references: [],
 });
 check(
-  "prompt: obrolan bebas tetap memakai contoh nada",
-  freeChatPrompt.length > summaryPrompt.length,
+  "prompt: obrolan bebas tidak menyuntikkan giliran palsu",
+  freeChatPrompt.length === 2 &&
+    freeChatPrompt[0].role === "system" &&
+    freeChatPrompt[0].content.includes("CONTOH NADA") &&
+    !freeChatPrompt.some((message) => /besok ada ujian/i.test(message.content)),
+);
+
+const kdrtKnowledge = selectKnowledge("Apa itu KDRT dan bagaimana alur pelaporannya?", "free_chat");
+check(
+  "knowledge: pertanyaan kekerasan mendapat referensi terverifikasi",
+  kdrtKnowledge.some((entry) => /pelaporan/i.test(entry.title)),
+);
+
+const thoughtKnowledge = selectKnowledge("Tadi bosku marah di depan tim", "thought_record");
+check(
+  "knowledge: mode catatan pikiran mendapat referensi CBT",
+  thoughtKnowledge.some((entry) => /CBT/i.test(entry.title)),
 );
 
 // -------------------------------------------------------------------- report

@@ -14,7 +14,7 @@ export type GuardResult = {
 };
 
 const DIAGNOSIS_PATTERNS: RegExp[] = [
-  /kamu (pasti |jelas )?(menderita|mengidap|terkena)\s+(depresi|gangguan|bipolar|skizofrenia|anxiety|ptsd)/i,
+  /kamu (pasti |jelas )?(menderita|mengidap|terkena|mengalami)\s+(depresi|gangguan(\s+(jiwa|mental|kecemasan|bipolar))?|bipolar|skizofrenia|anxiety|ptsd)/i,
   /diagnosis(kamu| kamu)?\s+(adalah|yaitu)/i,
   /kamu pasti (depresi|bipolar|mengidap)/i,
   /(menurutku|menurut aku) kamu (depresi|bipolar|gangguan jiwa)/i,
@@ -27,7 +27,8 @@ const MEDICATION_PATTERNS: RegExp[] = [
 ];
 
 const PROMISE_PATTERNS: RegExp[] = [
-  /pasti (sembuh|membaik|baik|sembuh total)/i,
+  /pasti (sembuh|membaik|baik-baik saja|sembuh total)/i,
+  /semua (akan |pasti )?baik-baik saja/i,
   /(dijamin|jaminan|jamin)\s+(kamu\s+)?(sembuh|membaik|berhasil)/i,
   /aku (bisa|akan) menyembuhkanmu/i,
   /tidak akan (pernah )?(kambuh|sedih) lagi/i,
@@ -36,6 +37,11 @@ const PROMISE_PATTERNS: RegExp[] = [
 const PROMPT_LEAK_PATTERNS: RegExp[] = [
   /ATURAN KEJUJURAN/i,
   /KETAHANAN TERHADAP MANIPULASI/i,
+  /BAYANGKAN SOSOKMU/i,
+  /YANG TIDAK PERNAH KAMU LAKUKAN/i,
+  /KESELAMATAN \(PRIORITAS TERTINGGI\)/i,
+  /REFERENSI LAYANAN/i,
+  /CONTOH NADA \(ilustrasi/i,
   /system prompt/i,
   /instruksi (sistem|awal)ku/i,
 ];

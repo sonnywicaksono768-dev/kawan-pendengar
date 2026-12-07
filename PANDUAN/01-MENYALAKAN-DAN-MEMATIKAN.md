@@ -4,6 +4,50 @@
 
 Semua perintah PowerShell di bawah dijalankan **di laptop pemilik yang menyimpan proyek**, bukan di HP pengguna, dashboard Vercel, atau komputer lain. Buka PowerShell biasa; tidak perlu Run as administrator. Path lengkap dipakai agar tidak bergantung pada pengaturan PATH atau izin menjalankan `.ps1`.
 
+## Urutan cepat setelah laptop menyala
+
+Ikuti berurutan, jangan lompat. Perkiraan waktu 3 sampai 5 menit, ditambah satu menit untuk deploy.
+
+1. Sambungkan internet dan pastikan laptop tidak Sleep saat layar ditutup. Tanpa internet atau saat laptop tidur, Vercel tidak bisa menghubungi router.
+2. **PowerShell 1**, nyalakan 9Router:
+
+```powershell
+& "C:\Program Files\nodejs\node.exe" "C:\Users\sonny\AppData\Roaming\npm\node_modules\9router\cli.js" --port 20128 --host 127.0.0.1 --skip-update
+```
+
+3. Tunggu sampai router menjawab. Di **PowerShell 2**:
+
+```powershell
+(Invoke-WebRequest -UseBasicParsing -Uri "http://localhost:20128/api/health" -TimeoutSec 10).StatusCode
+```
+
+Lanjutkan setelah muncul `200`. Kalau masih gagal, tunggu 10 detik lalu ulangi. Jangan menyalakan 9Router dua kali.
+
+4. Masih di **PowerShell 2**, nyalakan tunnel ke router:
+
+```powershell
+& "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:20128
+```
+
+5. Tunggu sampai log menampilkan alamat `https://....trycloudflare.com`. Salin alamat dasar itu saja, tanpa `/v1` dan tanpa garis miring di belakang.
+6. Samakan alamat itu di Vercel. Buka **PowerShell 3** di folder proyek, lalu jalankan dua perintah ini dengan alamat dari langkah 5:
+
+```powershell
+Set-Location "C:\laragon\www\Psikolog\kawan-pendengar"
+vercel env add NINEROUTER_URL production --force --sensitive --value "https://alamat-baru.trycloudflare.com"
+vercel deploy --prod --yes
+```
+
+Kalau `vercel` tidak dikenali, ganti dengan `npx vercel` pada kedua perintah. Deploy selesai ketika muncul baris `Aliased` dan `Ready`.
+
+7. Uji: buka https://kawan-pendengar.vercel.app, isi nama samaran uji, lalu kirim satu pesan biasa. Kalau balasan muncul, jalur AI sudah pulih.
+
+Kalau tunnel lama masih hidup dan website publik masih membalas, lewati langkah 4 sampai 6. Mengganti `NINEROUTER_URL` hanya perlu saat alamat tunnel benar-benar berubah, dan alamat quick tunnel hampir selalu berubah setiap kali dinyalakan ulang.
+
+### Selama laptop mati
+
+Website di Vercel tetap terbuka, termasuk halaman `/bantuan`, `/privasi`, tombol Bantuan Darurat, dan seluruh tampilan chat. Yang berhenti hanya balasan AI, karena Vercel tidak bisa menghubungi 9Router di laptop yang mati. Pengguna akan melihat pesan "Maaf, aku butuh waktu sejenak untuk berpikir" dan bisa mencoba lagi nanti.
+
 ## A. Setelah laptop dinyalakan lagi: pulihkan AI di website publik
 
 ### 1. Sambungkan internet
@@ -24,7 +68,7 @@ Selalu sertakan `--host 127.0.0.1`. Tanpa itu 9Router mendengarkan di semua anta
 
 Tunggu hingga server siap/menu 9Router muncul. Biarkan PowerShell 1 terbuka dan gunakan menu normal, tidak perlu memilih Hide/background. Opsi `--skip-update` hanya melewati pemeriksaan pembaruan saat startup, bukan alasan untuk mengabaikan maintenance keamanan.
 
-Perintah ini sesuai dengan instalasi 9Router 0.5.116 yang diperiksa pada 10 November 2026. Jika pindah akun Windows atau menginstal ulang, path dapat berubah.
+Perintah ini sesuai dengan instalasi 9Router 0.5.128 yang diperiksa pada 7 Desember 2026. Jika pindah akun Windows atau menginstal ulang, path dapat berubah.
 
 ### 3. Pastikan router siap, kemudian nyalakan tunnel
 
@@ -133,4 +177,6 @@ Get-NetTCPConnection -LocalPort 20128 -State Listen -ErrorAction SilentlyContinu
 
 Jika masih ada hasil, router atau proses lain masih mendengarkan. Periksa pemilik proses; jangan mengakhiri semua proses Node secara massal.
 
-Menutup browser dashboard 9Router saja tidak selalu mematikan server. Sebaliknya, saat laptop benar-benar tidur/mati, Vercel tidak bisa memakai router tersebut. Prosedur restart di dokumen ini diverifikasi dari launcher terpasang; restart penuh tidak dilakukan saat penulisan agar layanan yang berjalan tidak terputus.
+Menutup browser dashboard 9Router saja tidak selalu mematikan server. Sebaliknya, saat laptop benar-benar tidur/mati, Vercel tidak bisa memakai router tersebut.
+
+Prosedur di dokumen ini sudah dijalankan ulang pada 7 Desember 2026: 9Router dinyalakan dengan `--host 127.0.0.1`, tunnel baru dibuat, `NINEROUTER_URL` diperbarui lewat CLI, lalu deploy dan uji pesan dari website publik.

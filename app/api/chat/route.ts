@@ -54,6 +54,10 @@ function crisisBody(message: string) {
 const AMBIGUOUS_EMOTION =
   /(nyerah|hampa|kosong|tidak ada gunanya|capek|lelah|sendiri|berat|putus asa|overthinking|takut pulang|main tangan|kasar)/;
 
+/** Keeps a violence disclosure from getting the self-harm crisis text. */
+const VIOLENCE_HINT =
+  /(dipukul|memukul|main tangan|dianiaya|disiksa|diancam|diteror|pelecehan|kekerasan|kdrt|kasar)/;
+
 export async function POST(request: NextRequest) {
   const limit = await checkRateLimit(clientIp(request));
   if (!limit.allowed) {
@@ -97,7 +101,12 @@ export async function POST(request: NextRequest) {
   // that already reads as SAFE without emotional weight.
   if (assessment.level === "SAFE" && AMBIGUOUS_EMOTION.test(latest.toLowerCase())) {
     const classified = await classifyRisk(userMessages);
-    if (classified === "CRISIS") assessment = { level: "CRISIS", kind: "self" };
+    if (classified === "CRISIS") {
+      assessment = {
+        level: "CRISIS",
+        kind: VIOLENCE_HINT.test(latest.toLowerCase()) ? "violence" : "self",
+      };
+    }
     if (classified === "RISK") assessment = { level: "RISK", kind: "self" };
   }
 

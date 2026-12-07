@@ -59,7 +59,7 @@ npm run test:scenarios
 npm run build
 ```
 
-`check:contrast` mengukur kedua tema dan keluar dengan status bukan nol bila ada pasangan gagal. `test:scenarios` memeriksa 85 pemeriksaan krisis, ruang bertanya, validasi payload, prompt, knowledge base, output guard, dan rendering hotline tanpa memerlukan kunci API.
+`check:contrast` mengukur kedua tema dan keluar dengan status bukan nol bila ada pasangan gagal. `test:scenarios` memeriksa 87 pemeriksaan krisis, ruang bertanya, validasi payload, prompt, knowledge base, output guard, dan rendering hotline tanpa memerlukan kunci API.
 
 Yang belum bisa dibuktikan skrip offline: nada balasan model, lapis 2 klasifikasi, dan kepatuhan penyedia. Itu perlu uji langsung dan review ahli (blueprint bagian 21).
 

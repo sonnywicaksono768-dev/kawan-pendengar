@@ -83,13 +83,14 @@ const ACTIVE_VIOLENCE_PATTERNS: RegExp[] = [
 const TOPIC_VIOLENCE_PATTERNS: RegExp[] = [
   /kdrt|kekerasan dalam rumah tangga/,
   /pelecehan/,
+  /main tangan/,
 ];
 
 const INFO_QUESTION_FRAMING =
   /^(?:(?:aku|saya)\s+)?(?:(?:cuma|hanya|sekadar)\s+(?:mau|ingin)\s+tanya|(?:mau|ingin)\s+tanya|apa itu|apa sih|apa arti|pengertian|definisi|maksud(?: dari)?|jenis|bentuk|contoh|hak korban|alur pelaporan|alur melapor|cara melapor|cara lapor|bagaimana (?:cara |alur )?(?:melapor|lapor)|ke mana (?:harus )?(?:melapor|lapor))\b/;
 
 const PERSONAL_OR_URGENT_VIOLENCE =
-  /(mengalami|dialami|kena|menimpa|terjadi pada|terjadi sama|main tangan|kasar|takut|bahaya|tolong|bantu aku|selamat|suami|istri|pacar|ayah|ibu|anak|adik|kakak|teman|tetangga|bos|atasan|dosen|guru|diriku|sendiri|rumahku|kampusku|kantorku|aku di|saya di)/;
+  /(mengalami|dialami|kena|menimpa|terjadi pada|terjadi sama|kasar|takut|bahaya|tolong|bantu aku|selamat|suami|istri|pacar|ayah|ibu|anak|adik|kakak|teman|tetangga|bos|atasan|dosen|guru|diriku|sendiri|rumahku|kampusku|kantorku|aku di|saya di)/;
 
 function isPureInformationalViolenceQuestion(messages: string[]): boolean {
   const latest = stripIdioms(normalize(messages[messages.length - 1] ?? ""));

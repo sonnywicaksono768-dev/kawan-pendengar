@@ -34,6 +34,22 @@ function assertText(value: unknown): string {
   return cleaned;
 }
 
+/**
+ * Retries a fast refusal (429 or 5xx) once. Free tiers throttle short bursts,
+ * and a 1.5 second pause is usually enough for the next attempt to pass.
+ * Timeouts are not retried, so one slow call cannot eat the whole budget.
+ */
+async function withThrottleRetry<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (!/ (429|5\d\d)$/.test(message)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return run();
+  }
+}
+
 /** Layer 3: 9Router, OpenAI compatible, 20 second timeout by default. */
 async function callRouter(request: ModelRequest): Promise<string> {
   if (!hasRouter) throw new LlmUnavailableError("router not configured");
@@ -196,7 +212,7 @@ export async function generate(request: ModelRequest): Promise<string> {
   if (config.demoMode) return demoReply(request);
 
   try {
-    return await callRouter(request);
+    return await withThrottleRetry(() => callRouter(request));
   } catch {
     if (!hasDirectProvider()) throw new LlmUnavailableError("router failed, no fallback");
     return callDirectProviders(request);
